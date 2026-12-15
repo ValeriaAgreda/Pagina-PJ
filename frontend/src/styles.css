@@ -9,7 +9,7 @@ a { color: inherit; text-decoration: none; }
 .page-width { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
 .section { padding-block: 115px; }
 
-.site-header { height: 84px; padding: 0 max(24px, calc((100vw - 1180px)/2)); display:flex; align-items:center; justify-content:space-between; position:fixed; inset:0 0 auto; z-index:50; color:#fff; background:linear-gradient(#081828df, transparent); }
+.site-header { height: 84px; padding: 0 max(24px, calc((100vw - 1180px)/2)); display:flex; align-items:center; justify-content:space-between; position:fixed; inset:0 0 auto; z-index:50; color:#fff; background:var(--navy); }
 .brand { display:flex; align-items:center; gap:11px; font-family:'Manrope'; font-weight:800; letter-spacing:.1em; line-height:1; white-space:nowrap; }
 .brand > span:last-child { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px; }
 .brand b { color:var(--amber); font-size:1.4rem; }
@@ -49,15 +49,28 @@ h2 em { color:var(--amber); font-style:normal; }
 .text-link { display:inline-flex; gap:10px; margin-top:20px; font-weight:700; color:#132c46; border-bottom:2px solid var(--amber); padding-bottom:6px; }
 .about-visual { min-height:420px; position:relative; display:grid; place-items:center; background:linear-gradient(135deg,#eef1f4,#dbe2e9); overflow:hidden; }
 .about-visual:before { content:''; position:absolute; width:420px; height:420px; border:1px solid #bcc7d2; border-radius:50%; }
-.tracking-map { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; }
-.about-visual [aria-hidden="true"]:is(.tracking-map,.route-card) { opacity:0; pointer-events:none; }
-@media (prefers-reduced-motion:no-preference) {
-  .tracking-map,.route-card { transition:opacity .65s ease; }
+.tracking-map { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:3; }
+.tracking-map[aria-hidden="true"] { opacity:0; pointer-events:none; }
+.about-visual { container-type:inline-size; }
+.about-visual .tracking-nav { bottom:16px; left:16px; }
+.tracking-nav .slider-dots button { position:relative; transition:width .35s ease; }
+.tracking-nav .slider-dots button:not(.active) { background:#08182770; }
+.tracking-nav .slider-dots button::after { content:''; position:absolute; inset:-14px 0; }
+@container (max-width:380px) {
+  .about-visual .tracking-nav { left:8px; bottom:12px; gap:6px; }
+  .tracking-nav > button { width:32px; height:32px; }
+  .tracking-nav .slider-dots { gap:5px; }
+  .tracking-nav .slider-dots button { width:14px; }
+  .tracking-nav .slider-dots button.active { width:26px; }
 }
-.tracking-controls { position:absolute; z-index:4; bottom:14px; left:14px; display:flex; background:var(--navy); border-radius:24px; padding:2px 6px; }
-.tracking-controls button { display:grid; place-items:center; width:32px; height:34px; padding:0; background:none; border:0; color:white; cursor:pointer; }
-.tracking-controls [aria-pressed]::before { content:''; width:8px; height:8px; border-radius:6px; background:#aebac6; }
-.tracking-controls [aria-pressed="true"]::before { width:20px; background:var(--amber); }
+@container (max-width:280px) {
+  .about-visual .experience-badge { padding:8px; gap:5px; }
+  .about-visual .experience-badge strong { font-size:1.4rem; }
+  .about-visual .experience-badge span { font-size:.55rem; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .tracking-map { transition:opacity 1.6s ease-in-out; }
+}
 .route-card { position:relative; z-index:2; width:82%; background:#fff; padding:27px; box-shadow:0 25px 60px #0a1a2a24; }
 .route-top { display:flex; justify-content:space-between; font-size:.62rem; letter-spacing:.15em; color:#697789; }.route-top i { width:8px; height:8px; border-radius:50%; background:#42a66c; box-shadow:0 0 0 5px #42a66c20; }
 .route-line { display:flex; align-items:center; gap:12px; margin:30px 0; font-size:.82rem; }.route-line span { height:2px; flex:1; background:linear-gradient(90deg,var(--amber) 70%,#d7dee6 70%); position:relative; }.route-line span:after { content:''; position:absolute; right:28%; top:-4px; width:10px; height:10px; border-radius:50%; background:var(--amber); }

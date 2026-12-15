@@ -95,13 +95,12 @@ function Icon({ name }) {
 
 function TrackingCarousel() {
   const [mapVisible, setMapVisible] = useState(false);
-  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   useEffect(() => {
-    if (!playing) return;
-    const timer = window.setInterval(() => setMapVisible(value => !value), 6000);
-    return () => window.clearInterval(timer);
-  }, [playing]);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setTimeout(() => setMapVisible(!mapVisible), 6000);
+    return () => window.clearTimeout(timer);
+  }, [mapVisible]);
 
   return (
     <div className="about-visual" role="region" aria-roledescription="carrusel" aria-label="Seguimiento de carga">
@@ -112,16 +111,16 @@ function TrackingCarousel() {
       </div>
       <img className="tracking-map" src="/images/mapa-carga.png" loading="lazy" alt="Camión en una ruta naranja con un marcador de ubicación sobre la cabina" aria-hidden={!mapVisible}/>
       <div className="experience-badge"><strong>PJ</strong><span>Tu aliado<br/>logístico</span></div>
-      <div className="tracking-controls">
-        {['Operación en curso', 'Mapa de seguimiento'].map((label, index) => (
-          <button key={label} aria-label={label} aria-pressed={mapVisible === Boolean(index)}
-            onClick={() => { setMapVisible(Boolean(index)); setPlaying(false); }}/>
-        ))}
-        <button aria-label={playing ? 'Pausar carrusel' : 'Reproducir carrusel'} onClick={() => setPlaying(!playing)}>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
-            <path d={playing ? 'M3 2h3v10H3zM8 2h3v10H8z' : 'M3 1l10 6-10 6z'}/>
-          </svg>
-        </button>
+      <div className="slider-controls tracking-nav">
+        <button onClick={() => setMapVisible(!mapVisible)} aria-label="Imagen anterior">←</button>
+        <div className="slider-dots">
+          {['Operación en curso', 'Mapa de seguimiento'].map((label, index) => (
+            <button key={label} aria-label={label} aria-pressed={mapVisible === Boolean(index)}
+              className={mapVisible === Boolean(index) ? 'active' : ''}
+              onClick={() => setMapVisible(Boolean(index))}/>
+          ))}
+        </div>
+        <button onClick={() => setMapVisible(!mapVisible)} aria-label="Imagen siguiente">→</button>
       </div>
     </div>
   );
