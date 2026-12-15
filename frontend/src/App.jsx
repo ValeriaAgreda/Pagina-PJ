@@ -22,16 +22,67 @@ const slides = [
 ];
 
 const services = [
-  { icon: 'truck', number: '01', title: 'Transporte de importaciones', text: 'Traslado terrestre de carga desde puertos y fronteras hasta el punto de entrega que tu operación necesita.' },
-  { icon: 'box', number: '02', title: 'Carga contenerizada', text: 'Coordinación de contenedores completos con planificación de rutas, tiempos y recursos especializados.' },
-  { icon: 'route', number: '03', title: 'Coordinación logística', text: 'Gestión integral con transportistas, operadores y puntos de recepción para mantener tu carga en movimiento.' },
-  { icon: 'radar', number: '04', title: 'Seguimiento de carga', text: 'Información oportuna sobre el avance de tu operación y comunicación directa durante todo el trayecto.' },
-  { icon: 'clipboard', number: '05', title: 'Asesoría operativa', text: 'Analizamos cada requerimiento y diseñamos una alternativa de transporte adecuada para tu mercancía.' },
-  { icon: 'shield', number: '06', title: 'Gestión segura', text: 'Procesos orientados a reducir riesgos y proteger la continuidad de tu cadena de abastecimiento.' },
+  {
+    icon: 'truck', number: '01', title: 'Transporte de importaciones',
+    paragraphs: [
+      'Contratamos transporte marítimo, aéreo, terrestre o bimodal para trasladar tus importaciones desde cualquier punto del mundo hasta donde necesites recibirlas.',
+      'Coordinamos cada etapa y seguimos tu carga durante todo el trayecto para evitar interrupciones.',
+    ],
+  },
+  {
+    icon: 'box', number: '02', title: 'Carga contenerizada',
+    paragraphs: [
+      'Coordinamos el envío de contenedores completos y planificamos las rutas y los tiempos de tu importación.',
+      'Según los Incoterms acordados entre el consignatario y el embarcador, gestionamos las reservas con las navieras y coordinamos las operaciones en los puertos de origen y tránsito, las aduanas y el destino final.',
+    ],
+  },
+  {
+    icon: 'pallet', number: '03', title: 'Carga suelta o consolidada',
+    paragraphs: [
+      'Si quieres empezar a importar en pequeñas cantidades, organizamos toda la logística para enviar desde unas pocas cajas hasta varios pallets.',
+      'Evaluamos las necesidades de embalaje y protección de tu mercancía para reducir el riesgo de daños desde el origen hasta la entrega.',
+    ],
+  },
+  {
+    icon: 'route', number: '04', title: 'Coordinación logística',
+    paragraphs: [
+      'Queremos que cada importación contribuya al éxito de tu negocio. Coordinamos el trabajo de operadores internacionales, agentes de carga, transportistas y equipos de tránsito y recepción.',
+      'Así mantenemos tu carga en movimiento y reducimos el riesgo de interrupciones en tu cadena de abastecimiento.',
+    ],
+  },
+  {
+    icon: 'clipboard', number: '05', title: 'Asesoría operativa',
+    paragraphs: [
+      'Analizamos tu mercancía, tus procesos y las condiciones del mercado para recomendarte la opción de transporte más adecuada.',
+      'Revisamos los requisitos, certificados y permisos de ingreso al país de destino.',
+    ],
+  },
+  {
+    icon: 'inspection', number: '06', title: 'Inspecciones en China',
+    paragraphs: [
+      'Para proteger tu inversión, realizamos auditorías de fábricas, inspeccionamos los procesos de fabricación y verificamos las cantidades y la calidad de la mercancía.',
+      'Podemos respaldar estas inspecciones con informes elaborados por profesionales.',
+    ],
+  },
+  {
+    icon: 'radar', number: '07', title: 'Seguimiento de carga',
+    paragraphs: [
+      'Te informamos a tiempo sobre el avance de tu operación y mantenemos comunicación directa contigo durante todo el trayecto.',
+    ],
+  },
+  {
+    icon: 'shield', number: '08', title: 'Seguros y protección de carga',
+    paragraphs: [
+      'Protegemos tu inversión mediante la evaluación de riesgos, recomendaciones de embalaje y asesoramiento en seguros de transporte según las características y el valor de tu mercancía.',
+      'Te acompañamos en la elección de coberturas adecuadas ante posibles daños, pérdidas o imprevistos durante el traslado.',
+    ],
+  },
 ];
 
 function Icon({ name }) {
   const paths = {
+    pallet: <path d="M2 19h20M5 19v2m14-2v2M4 16V9h16v7zM12 9v7M8 9V3h8v6"/>,
+    inspection: <><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></>,
     truck: <><path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></>,
     box: <><path d="m4 7 8-4 8 4-8 4z"/><path d="M4 7v10l8 4 8-4V7M12 11v10"/></>,
     route: <><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h3a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></>,
@@ -40,6 +91,40 @@ function Icon({ name }) {
     shield: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></>,
   };
   return <svg viewBox="0 0 24 24" aria-hidden="true">{paths[name]}</svg>;
+}
+
+function TrackingCarousel() {
+  const [mapVisible, setMapVisible] = useState(false);
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => setMapVisible(value => !value), 6000);
+    return () => window.clearInterval(timer);
+  }, [playing]);
+
+  return (
+    <div className="about-visual" role="region" aria-roledescription="carrusel" aria-label="Seguimiento de carga">
+      <div className="route-card" aria-hidden={mapVisible}>
+        <div className="route-top"><span>OPERACIÓN EN CURSO</span><i></i></div>
+        <div className="route-line"><b>Puerto / Frontera</b><span></span><b>Destino final</b></div>
+        <div className="route-detail"><Icon name="truck"/><div><small>TRANSPORTE COORDINADO</small><strong>Seguimiento de principio a fin</strong></div></div>
+      </div>
+      <img className="tracking-map" src="/images/mapa-carga.png" loading="lazy" alt="Camión en una ruta naranja con un marcador de ubicación sobre la cabina" aria-hidden={!mapVisible}/>
+      <div className="experience-badge"><strong>PJ</strong><span>Tu aliado<br/>logístico</span></div>
+      <div className="tracking-controls">
+        {['Operación en curso', 'Mapa de seguimiento'].map((label, index) => (
+          <button key={label} aria-label={label} aria-pressed={mapVisible === Boolean(index)}
+            onClick={() => { setMapVisible(Boolean(index)); setPlaying(false); }}/>
+        ))}
+        <button aria-label={playing ? 'Pausar carrusel' : 'Reproducir carrusel'} onClick={() => setPlaying(!playing)}>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+            <path d={playing ? 'M3 2h3v10H3zM8 2h3v10H8z' : 'M3 1l10 6-10 6z'}/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export default function App() {
@@ -131,14 +216,7 @@ export default function App() {
             <p>Somos una empresa especializada en logística de transporte para importaciones. Coordinamos cada operación con responsabilidad, comunicación clara y atención cercana, para que puedas concentrarte en hacer crecer tu negocio.</p>
             <a className="text-link" href="#contacto">Conversemos sobre tu próxima operación <span>↗</span></a>
           </div>
-          <div className="about-visual">
-            <div className="route-card">
-              <div className="route-top"><span>OPERACIÓN EN CURSO</span><i></i></div>
-              <div className="route-line"><b>Puerto / Frontera</b><span></span><b>Destino final</b></div>
-              <div className="route-detail"><Icon name="truck"/><div><small>TRANSPORTE COORDINADO</small><strong>Seguimiento de principio a fin</strong></div></div>
-            </div>
-            <div className="experience-badge"><strong>PJ</strong><span>Tu aliado<br/>logístico</span></div>
-          </div>
+          <TrackingCarousel/>
         </section>
 
         <section className="services section" id="servicios">
@@ -152,7 +230,8 @@ export default function App() {
                 <article className="service-card" key={service.number}>
                   <span className="service-number">{service.number}</span>
                   <div className="service-icon"><Icon name={service.icon}/></div>
-                  <h3>{service.title}</h3><p>{service.text}</p>
+                  <h3>{service.title}</h3>
+                  {service.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
                   <span className="card-line"></span>
                 </article>
               ))}
