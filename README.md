@@ -1,38 +1,18 @@
-# Proyecto inicial: React + Node.js + MySQL
+# PJ Services
 
-Plantilla mínima para comenzar un proyecto full-stack. La base de datos y sus tablas se crean de manera independiente en MySQL Workbench; este repositorio no contiene archivos SQL.
+Sitio en React con un servidor Node.js y Express. Las cotizaciones se validan en el navegador y en el servidor con las mismas reglas de shared/quote.js. Nodemailer las envía a info@pjservices-srl.com por SMTP.
 
-## Requisitos
+## Desarrollo local
 
-- Node.js 20 o superior
-- MySQL 8 o superior
+Usa Node.js 22.12 o superior y npm desde la raíz del proyecto.
 
-## Configuración
+1. Ejecuta npm ci.
+2. Si falta backend/.env, copia backend/.env.example a backend/.env y completa las credenciales SMTP.
+3. Ejecuta npm run dev y abre http://localhost:5173. Vite redirige las solicitudes de /api al puerto 3000.
 
-1. Crea tu base de datos en MySQL Workbench.
-2. Copia `backend/.env.example` como `backend/.env` y coloca el nombre y las credenciales de tu base de datos. Configura también `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` y `SMTP_FROM` con los datos SMTP del proveedor de correo de `pjservices-srl.com`. Las solicitudes del formulario se enviarán a `info@pjservices-srl.com`.
-3. Instala las dependencias:
+## Producción
 
-   ```bash
-   npm install
-   ```
+Ejecuta npm run build y luego npm start. El servidor backend/src/server.js sirve frontend/dist y la API en el mismo puerto. Para Docker usa el archivo .env de la raíz y sigue [la guía de despliegue](DEPLOY_HOSTINGER.md).
 
-4. Inicia frontend y backend:
-
-   ```bash
-   npm run dev
-   ```
-
-Frontend: http://localhost:5173  
-API: http://localhost:3000/api
-
-## Rutas iniciales
-
-- `GET /api/health`: comprueba que el backend está activo.
-- `GET /api/database`: comprueba la conexión con la base creada en MySQL Workbench.
-
-## Publicación
-
-Ejecuta `npm run build` y luego `npm start`. El backend sirve automáticamente la
-versión compilada del sitio y procesa `POST /api/quotes`. En el proveedor de hosting,
-registra las variables de `backend/.env.example`; nunca publiques el archivo `.env`.
+- GET /api/health comprueba que el servidor responde.
+- POST /api/quotes valida la solicitud y envía el correo. Las cotizaciones no se almacenan en el servidor.

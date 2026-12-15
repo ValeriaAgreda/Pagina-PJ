@@ -114,3 +114,8 @@ footer { color:#c4ccd5; background:#071522; }.footer-main { display:grid; grid-t
   .about { gap:45px; }.about-visual { min-height:330px; }.route-card { width:91%; padding:20px; }.experience-badge { padding:12px; }
   .service-grid { grid-template-columns:1fr; }.service-card { min-height:260px; }.steps { grid-template-columns:1fr; }.steps article { max-width:330px; margin:auto; }.promise-list { grid-template-columns:1fr; }.field-row { grid-template-columns:1fr; gap:0; }.contact-form { padding:25px 20px; }.footer-main { grid-template-columns:1fr; gap:25px; }.footer-main > p { order:initial; }.footer-bottom { flex-direction:column; gap:8px; }.footer-links { max-width:300px; }
 }
+
+.contact-form .required-mark, .contact-form .field-error { color:#b42318; }
+.contact-form .field-error { display:block; margin-top:6px; font-size:.78rem; }
+.contact-form input[aria-invalid="true"] { border-color:#b42318; }
+.contact-form input:not(:placeholder-shown) { text-transform:lowercase; }

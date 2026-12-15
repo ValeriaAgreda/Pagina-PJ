@@ -1,3 +1,4 @@
+import { normalizeField, fieldError, todayInBolivia, incoterms } from '../../shared/quote.js';
 import { useEffect, useState } from 'react';
 
 const slides = [
@@ -130,7 +131,25 @@ export default function App() {
   const [slide, setSlide] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [formStatus, setFormStatus] = useState({ type: 'idle', message: '' });
-  const today = new Date().toLocaleDateString('en-CA');
+  const [errors, setErrors] = useState({});
+  const today = todayInBolivia();
+
+  const checkField = ({ target }) => {
+    const { name, value } = target;
+    if (name === 'website' || !target.required) return;
+    const normalized = normalizeField(name, value);
+    target.value = normalized;
+    setErrors(previous => ({ ...previous, [name]: fieldError(name, normalized) }));
+  };
+
+  const field = (name, label, placeholder, options = {}) => (
+    <label>{label} <span className="required-mark" aria-hidden="true">*</span>
+      <input name={name} type="text" placeholder={placeholder} maxLength={200} required
+        aria-invalid={!!errors[name]} aria-describedby={errors[name] ? name + '-error' : undefined}
+        {...options}/>
+      {errors[name] && <small id={name + '-error'} className="field-error">{errors[name]}</small>}
+    </label>
+  );
 
   useEffect(() => {
     const timer = setInterval(() => setSlide((current) => (current + 1) % slides.length), 6500);
@@ -142,12 +161,27 @@ export default function App() {
   const submitQuote = async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    const issues = {};
+    for (const key of Object.keys(data)) {
+      if (key === 'website') continue;
+      data[key] = normalizeField(key, data[key]);
+      const error = fieldError(key, data[key]);
+      if (error) issues[key] = error;
+    }
+    setErrors(issues);
+    const first = Object.keys(issues)[0];
+    if (first) {
+      form.elements.namedItem(first).focus();
+      setFormStatus({ type: 'error', message: 'Revisa los campos marcados.' });
+      return;
+    }
     setFormStatus({ type: 'loading', message: 'Enviando solicitud…' });
     try {
       const response = await fetch('/api/quotes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        body: JSON.stringify(data),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'No pudimos enviar la solicitud.');
@@ -265,14 +299,36 @@ export default function App() {
         <section className="contact section" id="contacto">
           <div className="page-width contact-grid">
             <div className="contact-copy"><span className="section-label">Hablemos</span><h2>¿Tienes una carga<br/>por transportar?</h2><p>Cuéntanos sobre tu próxima importación. Nuestro equipo se pondrá en contacto contigo para analizar la mejor alternativa logística.</p><div className="contact-note"><span>↗</span><p><b>Respuesta personalizada</b><small>Revisamos cada solicitud de acuerdo con sus necesidades.</small></p></div></div>
-            <form className="contact-form" onSubmit={submitQuote}>
+            <form className="contact-form" noValidate onSubmit={submitQuote} onBlur={checkField}
+              onChange={({ target }) => {
+                if (errors[target.name]) setErrors({ ...errors, [target.name]: fieldError(target.name, normalizeField(target.name, target.value)) });
+                if (formStatus.type !== 'loading') setFormStatus({ type: 'idle', message: '' });
+              }}>
               <label className="website-field" aria-hidden="true">Sitio web<input name="website" type="text" tabIndex="-1" autoComplete="off"/></label>
-              <div className="field-row"><label>Nombre<input name="name" type="text" placeholder="Tu nombre" autoComplete="name" required/></label><label>Empresa<input name="company" type="text" placeholder="Nombre de tu empresa" autoComplete="organization" required/></label></div>
-              <div className="field-row"><label>Teléfono<input name="phone" type="tel" placeholder="Ej. +59170000000" autoComplete="tel" inputMode="tel" pattern="\+?[0-9]{7,15}" maxLength="16" title="Ingresa entre 7 y 15 números; el signo + solo puede ir al inicio." onInput={(event) => { event.currentTarget.value = event.currentTarget.value.replace(/(?!^)\+|[^\d+]/g, '').slice(0, 16); }} required/></label><label>Correo<input name="email" type="email" placeholder="nombre@empresa.com" autoComplete="email" required/></label></div>
-              <div className="field-row"><label>Origen<input name="origin" type="text" placeholder="Ciudad, puerto o frontera" required/></label><label>Destino<input name="destination" type="text" placeholder="Lugar de entrega" required/></label></div>
-              <div className="field-row"><label>Tipo de carga<input name="cargoType" type="text" placeholder="Ej. carga general" required/></label><label>Incoterm<input name="incoterm" type="text" placeholder="Ej. FOB, CIF, EXW" required/></label></div>
-              <div className="field-row"><label>Volumen (m³)<input name="volume" type="number" inputMode="decimal" min="0.01" step="any" placeholder="Ej. 12.5" required/></label><label>Peso (kg)<input name="weight" type="number" inputMode="decimal" min="0.01" step="any" placeholder="Ej. 2500.5" required/></label></div>
-              <label>Fecha estimada para su entrega<input name="estimatedDeliveryDate" type="date" min={today} required/></label>
+              <div className="field-row">
+                {field('name', 'Nombre', 'Tu nombre', { autoComplete: 'name' })}
+                {field('company', 'Empresa', 'Nombre de tu empresa', { autoComplete: 'organization' })}
+              </div>
+              <div className="field-row">
+                {field('phone', 'Teléfono', 'Ej. +59170000000', { type: 'tel', autoComplete: 'tel' })}
+                {field('email', 'Correo', 'nombre@empresa.com', { type: 'email', autoComplete: 'email' })}
+              </div>
+              <div className="field-row">
+                {field('origin', 'Origen', 'Ciudad, puerto o frontera')}
+                {field('destination', 'Destino', 'Lugar de entrega')}
+              </div>
+              <div className="field-row">
+                {field('cargoType', 'Tipo de carga', 'Ej. carga general')}
+                {field('incoterm', 'Incoterm', 'Ej. fob, cif, exw', { list: 'incoterms' })}
+                <datalist id="incoterms">
+                  {incoterms.map(code => <option key={code} value={code}/>)}
+                </datalist>
+              </div>
+              <div className="field-row">
+                {field('volume', 'Volumen (m³)', 'Ej. 12.5', { inputMode: 'decimal' })}
+                {field('weight', 'Peso (kg)', 'Ej. 2500.5', { inputMode: 'decimal' })}
+              </div>
+              {field('estimatedDeliveryDate', 'Fecha estimada de entrega', '', { type: 'date', min: today })}
               <button className="button primary" type="submit" disabled={formStatus.type === 'loading'}>{formStatus.type === 'loading' ? 'Enviando…' : 'Enviar solicitud'} <span>→</span></button>
               <small className={`form-note ${formStatus.type}`} role="status" aria-live="polite">{formStatus.message || 'Tus datos serán enviados de forma segura a PJ Services.'}</small>
             </form>

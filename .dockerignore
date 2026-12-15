@@ -9,5 +9,3 @@
 *.zip
 *.tar.gz
 *.log
-frontend/public/api
-frontend/public/.htaccess

@@ -1,3 +1,4 @@
+import { normalizeField, fieldError } from '../../shared/quote.js';
 import cors from 'cors';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
@@ -5,7 +6,6 @@ import helmet from 'helmet';
 import nodemailer from 'nodemailer';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pool } from './config/database.js';
 
 export const app = express();
 
@@ -40,10 +40,6 @@ const quoteFields = [
 ];
 
 const clean = (value) => String(value ?? '').trim();
-const positiveNumber = (value) => /^\d+(?:[.,]\d+)?$/.test(value) && Number(value.replace(',', '.')) > 0;
-const todayInBolivia = () => new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/La_Paz', year: 'numeric', month: '2-digit', day: '2-digit',
-}).format(new Date());
 const escapeHtml = (value) => clean(value).replace(/[&<>'"]/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;',
 })[character]);
@@ -53,28 +49,11 @@ app.post('/api/quotes', quoteLimiter, async (req, res, next) => {
     if (clean(req.body.website)) {
       return res.status(201).json({ message: 'Solicitud enviada correctamente.' });
     }
-    const quote = Object.fromEntries(quoteFields.map(([key]) => [key, clean(req.body[key])]));
-    const missingFields = quoteFields.filter(([key]) => !quote[key]).map(([, label]) => label);
-    if (missingFields.length) {
-      return res.status(400).json({ message: `Completa los siguientes campos: ${missingFields.join(', ')}.` });
-    }
-    if (Object.values(quote).some((value) => value.length > 200)) {
-      return res.status(400).json({ message: 'Uno o más campos superan la longitud permitida.' });
-    }
-    if (!/^\S+@\S+\.\S+$/.test(quote.email)) {
-      return res.status(400).json({ message: 'Ingresa un correo electrónico válido.' });
-    }
-    if (!/^\+?\d{7,15}$/.test(quote.phone)) {
-      return res.status(400).json({ message: 'El teléfono debe tener entre 7 y 15 números; el signo + solo puede ir al inicio.' });
-    }
-    if (!positiveNumber(quote.volume)) {
-      return res.status(400).json({ message: 'El volumen debe ser un número mayor que cero, expresado en m³.' });
-    }
-    if (!positiveNumber(quote.weight)) {
-      return res.status(400).json({ message: 'El peso debe ser un número mayor que cero, expresado en kg.' });
-    }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(quote.estimatedDeliveryDate) || quote.estimatedDeliveryDate < todayInBolivia()) {
-      return res.status(400).json({ message: 'La fecha estimada de entrega no puede ser anterior a la fecha actual.' });
+    const quote = {};
+    for (const [key, label] of quoteFields) {
+      quote[key] = normalizeField(key, req.body[key]);
+      const error = fieldError(key, quote[key]);
+      if (error) return res.status(400).json({ message: label + ': ' + error });
     }
 
     const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
@@ -107,15 +86,6 @@ app.post('/api/quotes', quoteLimiter, async (req, res, next) => {
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', message: 'Backend funcionando correctamente.' });
-});
-
-app.get('/api/database', async (_req, res, next) => {
-  try {
-    await pool.query('SELECT 1');
-    res.json({ status: 'ok', message: 'Conexión con MySQL establecida.' });
-  } catch (error) {
-    next(error);
-  }
 });
 
 const frontendDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../frontend/dist');
