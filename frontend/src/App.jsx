@@ -82,6 +82,10 @@ const services = [
 
 function Icon({ name }) {
   const paths = {
+    whatsapp: <><path d="M3.6 17a10 10 0 1 1 3.5 3.6L2 22z"/><path fill="currentColor" stroke="none" d="M8 6.5q.8-.3 1.3.4l1.1 2.6q.2.4-.3 1L9.3 11q1.2 2.5 3.9 3.6l1.2-1.4q.3-.3.8-.1l2.5 1.2q.5.3.1 1.5c-.6 1.7-2.4 2.2-4.6 1.3-3.1-1.1-6.7-4.9-6.8-7.8Q6.4 7.4 8 6.5"/></>,
+    mail: <><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></>,
+    facebook: <path fill="currentColor" stroke="none" d="M12 1a11 11 0 0 0-1.7 21.87V15H7.5v-3h2.8V9.5q0-4.5 4.5-4.5l2.4.2V8h-1.6q-1.9 0-1.9 1.9V12H17l-.5 3h-2.8v7.87A11 11 0 0 0 12 1"/>,
+    instagram: <><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.6"/><circle cx="18" cy="6" r=".6" fill="currentColor"/></>,
     pallet: <path d="M2 19h20M5 19v2m14-2v2M4 16V9h16v7zM12 9v7M8 9V3h8v6"/>,
     inspection: <><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></>,
     truck: <><path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></>,
@@ -92,6 +96,38 @@ function Icon({ name }) {
     shield: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></>,
   };
   return <svg viewBox="0 0 24 24" aria-hidden="true">{paths[name]}</svg>;
+}
+
+function WhatsAppContact() {
+  const [blocked, setBlocked] = useState(false);
+
+  function openChat() {
+    const tab = window.open('about:blank', '_blank');
+    if (!tab || tab === window || tab === window.top || tab === window.parent) {
+      setBlocked(true);
+      return;
+    }
+    tab.opener = null;
+    tab.location.replace('https://wa.me/59172223995');
+    setBlocked(false);
+  }
+
+  return (
+    <>
+      <button type="button" onClick={openChat} aria-label="Abrir WhatsApp +591 72223995 en otra pestaña">
+        <Icon name="whatsapp"/>+591 72223995
+      </button>
+      {blocked && <small role="status">Para abrir WhatsApp, permite las ventanas emergentes o agrega el número a tus contactos.</small>}
+    </>
+  );
+}
+
+function SocialProfile({ icon, network, url, name = 'PJ Services SRL' }) {
+  const content = <><Icon name={icon}/>{name}</>;
+  const label = `${name} en ${network}`;
+  return url
+    ? <a href={url} target="_blank" rel="noopener noreferrer" aria-label={label}>{content}</a>
+    : <span role="img" aria-label={label}>{content}</span>;
 }
 
 function TrackingCarousel() {
@@ -338,7 +374,16 @@ export default function App() {
 
       <footer>
         <div className="page-width footer-main">
-          <div className="brand footer-brand"><span className="brand-mark"><i></i><i></i></span><span><b>PJ</b> SERVICES<small>LOGÍSTICA & TRANSPORTE</small></span></div>
+          <div>
+            <div className="brand footer-brand"><span className="brand-mark"><i></i><i></i></span><span><b>PJ</b> SERVICES<small>LOGÍSTICA & TRANSPORTE</small></span></div>
+            <address className="footer-contact">
+              <WhatsAppContact/>
+              <a href="https://mail.google.com/mail/?view=cm&fs=1&to=info%40pjservices-srl.com" target="_blank" rel="noopener noreferrer" aria-label="Escribir a info@pjservices-srl.com en Gmail en otra pestaña"><Icon name="mail"/>info@pjservices-srl.com</a>
+              <SocialProfile icon="facebook" network="Facebook" url="https://www.facebook.com/share/1Chuu7qLDy/?mibextid=wwXIfr"/>
+              <SocialProfile icon="instagram" network="Instagram" name="pj_services_srl" url="https://www.instagram.com/pj_services_srl?bqrl=N3RrcXoza2Q4OHg1&utm_source=qr"/>
+              Cochabamba – Bolivia
+            </address>
+          </div>
           <p>Soluciones de transporte para importaciones, coordinadas con experiencia y compromiso.</p>
           <div className="footer-links"><a href="#nosotros">Nosotros</a><a href="#servicios">Servicios</a><a href="#proceso">Cómo trabajamos</a><a href="#contacto">Contacto</a></div>
         </div>
